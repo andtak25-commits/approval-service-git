@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Submit — отправка на согласование</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,750&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #14110f;
+      --bg-soft: #1e1916;
+      --ink: #f6efe6;
+      --muted: #a89888;
+      --line: rgba(246, 239, 230, 0.12);
+      --accent: #e8a26a;
+      --accent-ink: #1a120c;
+      --ok: #7dcea0;
+      --danger: #e8907a;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "Manrope", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 85% -5%, rgba(232, 162, 106, 0.22), transparent 55%),
+        radial-gradient(700px 420px at 0% 100%, rgba(125, 206, 160, 0.08), transparent 50%),
+        linear-gradient(165deg, #0f0d0b 0%, var(--bg) 40%, #1a1512 100%);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .shell {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      animation: rise 0.55s ease both;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .nav a:hover { color: var(--ink); border-color: var(--accent); }
+
+    .hero { margin-bottom: 28px; animation: rise 0.7s ease both; }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 7vw, 4rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+      margin: 0 0 12px;
+    }
+    .brand em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 34rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(30, 25, 22, 0.7);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.8s infinite;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.bad { background: var(--danger); animation: none; }
+
+    .form {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      background: linear-gradient(180deg, rgba(40, 32, 28, 0.92), rgba(20, 16, 14, 0.95));
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35);
+      animation: rise 0.85s ease both;
+    }
+
+    .form h2 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      margin: 0 0 16px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+    label {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(10, 8, 7, 0.7);
+      color: var(--ink);
+      padding: 11px 12px;
+      font: 500 0.95rem/1.35 var(--font-body);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(232, 162, 106, 0.55);
+      box-shadow: 0 0 0 3px rgba(232, 162, 106, 0.14);
+    }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font: 700 0.92rem/1 var(--font-body);
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .mine {
+      margin-top: 22px;
+      animation: rise 1s ease both;
+    }
+    .mine h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      margin: 0 0 12px;
+    }
+
+    .list { display: grid; gap: 10px; }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(14, 11, 9, 0.55);
+      transition: border-color 0.2s, transform 0.2s;
+      animation: fadein 0.4s ease both;
+    }
+    .item:hover {
+      border-color: rgba(232, 162, 106, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .item-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      margin: 0;
+      font-weight: 600;
+    }
+    .badge {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge.pending { background: rgba(232, 162, 106, 0.16); color: var(--accent); }
+    .badge.approved { background: rgba(125, 206, 160, 0.16); color: var(--ok); }
+    .badge.rejected { background: rgba(232, 144, 122, 0.16); color: var(--danger); }
+    .badge.cancelled { background: rgba(168, 152, 136, 0.18); color: var(--muted); }
+
+    .meta {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 12px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 20;
+      max-width: min(90vw, 420px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(232, 162, 106, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(232, 162, 106, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(232, 162, 106, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav">
+      <a href="/static/submit.html">Submit</a>
+      <a href="/static/review.html">→ Review Desk</a>
+    </nav>
+
+    <header class="hero">
+      <h1 class="brand">Submit <em>Desk</em></h1>
+      <p class="lede">
+        Отправьте контент на согласование: укажите источник, рецензентов и описание.
+        Решение придёт от команды проверки.
+      </p>
+      <div class="status">
+        <span id="healthDot" class="dot"></span>
+        <span id="healthText">проверяем API…</span>
+      </div>
+    </header>
+
+    <section class="form">
+      <h2>Новая заявка</h2>
+      <div class="grid">
+        <label>Workspace ID
+          <input id="workspaceId" value="ws_1" autocomplete="off" />
+        </label>
+        <label>Ваш User ID (создатель)
+          <input id="userId" value="creator_123" autocomplete="off" />
+        </label>
+      </div>
+      <div class="grid">
+        <label>Source type
+          <select id="sourceType">
+            <option value="publication">publication</option>
+            <option value="scenario">scenario</option>
+            <option value="edit">edit</option>
+            <option value="external">external</option>
+          </select>
+        </label>
+        <label>Source ID
+          <input id="sourceId" value="pub_submit_001" autocomplete="off" />
+        </label>
+      </div>
+      <label>Рецензенты (через запятую)
+        <input id="reviewers" value="usr_1, usr_2" autocomplete="off" />
+      </label>
+      <label>Заголовок
+        <input id="title" value="Черновик Instagram Reels" autocomplete="off" />
+      </label>
+      <label>Описание
+        <textarea id="description">Проверьте тон и CTA перед публикацией</textarea>
+      </label>
+      <div class="actions">
+        <button class="btn-primary" id="btnCreate" type="button">Отправить на согласование</button>
+        <button class="btn-ghost" id="btnRefresh" type="button">Мои заявки</button>
+      </div>
+    </section>
+
+    <section class="mine">
+      <h2>Заявки в workspace</h2>
+      <div id="list" class="list">
+        <div class="empty">Пока пусто — отправьте первую заявку.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const apiBase = window.location.origin;
+
+    const els = {
+      workspaceId: document.getElementById("workspaceId"),
+      userId: document.getElementById("userId"),
+      sourceType: document.getElementById("sourceType"),
+      sourceId: document.getElementById("sourceId"),
+      reviewers: document.getElementById("reviewers"),
+      title: document.getElementById("title"),
+      description: document.getElementById("description"),
+      list: document.getElementById("list"),
+      healthDot: document.getElementById("healthDot"),
+      healthText: document.getElementById("healthText"),
+      toast: document.getElementById("toast"),
+    };
+
+    function toast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => els.toast.classList.remove("show"), 2800);
+    }
+
+    function authHeaders(actions) {
+      return {
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept": "application/json",
+        "X-User-Id": els.userId.value.trim(),
+        "X-Workspace-Id": els.workspaceId.value.trim(),
+        "X-User-Actions": actions,
+      };
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(`${apiBase}${path}`, options);
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      return { res, data };
+    }
+
+    async function checkHealth() {
+      try {
+        const { res, data } = await api("/health");
+        if (res.ok && data?.status === "ok") {
+          els.healthDot.className = "dot ok";
+          els.healthText.textContent = "API онлайн";
+          return true;
+        }
+        throw new Error("bad health");
+      } catch {
+        els.healthDot.className = "dot bad";
+        els.healthText.textContent = "API недоступен — запустите uvicorn";
+        return false;
+      }
+    }
+
+    function renderList(items) {
+      if (!items?.length) {
+        els.list.innerHTML = `<div class="empty">В этом workspace заявок нет.</div>`;
+        return;
+      }
+      els.list.innerHTML = items.map((item) => `
+        <article class="item">
+          <div class="item-top">
+            <h3 class="item-title">${escapeHtml(item.title || "Без названия")}</h3>
+            <span class="badge ${item.status}">${item.status}</span>
+          </div>
+          <p class="meta">
+            ${escapeHtml(item.sourceType)} / ${escapeHtml(item.sourceId)}<br/>
+            ${item.description ? escapeHtml(item.description) + "<br/>" : ""}
+            создал: ${escapeHtml(item.createdBy)} · рецензенты: ${(item.reviewerUserIds || []).map(escapeHtml).join(", ") || "—"}
+            ${item.reason ? "<br/>причина: " + escapeHtml(item.reason) : ""}
+            ${item.comment ? "<br/>комментарий: " + escapeHtml(item.comment) : ""}
+          </p>
+        </article>
+      `).join("");
+    }
+
+    async function refreshList() {
+      const ws = els.workspaceId.value.trim();
+      const { res, data } = await api(
+        `/api/v1/workspaces/${encodeURIComponent(ws)}/approval-requests`,
+        { headers: authHeaders("approval:read") }
+      );
+      if (!res.ok) {
+        els.list.innerHTML = `<div class="empty">Не удалось загрузить (${res.status})</div>`;
+        toast(typeof data === "object" ? (data.detail || "Ошибка загрузки") : String(data));
+        return;
+      }
+      renderList(data);
+    }
+
+    async function createRequest() {
+      const ws = els.workspaceId.value.trim();
+      const reviewers = els.reviewers.value.split(",").map((x) => x.trim()).filter(Boolean);
+
+      if (!ws || !els.userId.value.trim()) {
+        toast("Заполните Workspace ID и User ID");
+        return;
+      }
+      if (!els.sourceId.value.trim() || !els.title.value.trim() || !reviewers.length) {
+        toast("Нужны Source ID, заголовок и рецензент");
+        return;
+      }
+
+      const payload = {
+        sourceType: els.sourceType.value,
+        sourceId: els.sourceId.value.trim(),
+        title: els.title.value.trim(),
+        description: els.description.value.trim() || null,
+        reviewerUserIds: reviewers,
+      };
+
+      try {
+        const { res, data } = await api(
+          `/api/v1/workspaces/${encodeURIComponent(ws)}/approval-requests`,
+          {
+            method: "POST",
+            headers: {
+              ...authHeaders("approval:create"),
+              "Idempotency-Key": crypto.randomUUID(),
+            },
+            body: JSON.stringify(payload),
+          }
+        );
+
+        if (res.status === 409) {
+          toast("Активная заявка на этот source уже есть — смените Source ID");
+          return;
+        }
+        if (!res.ok) {
+          toast(typeof data === "object" ? (data.detail || `Ошибка ${res.status}`) : String(data));
+          return;
+        }
+
+        toast("Заявка отправлена");
+        const m = els.sourceId.value.match(/^(.*?)(\d+)$/);
+        if (m) {
+          els.sourceId.value = m[1] + String(Number(m[2]) + 1).padStart(m[2].length, "0");
+        } else {
+          els.sourceId.value = els.sourceId.value + "_2";
+        }
+        await refreshList();
+      } catch (e) {
+        toast("Сервер не отвечает");
+      }
+    }
+
+    document.getElementById("btnCreate").addEventListener("click", createRequest);
+    document.getElementById("btnRefresh").addEventListener("click", refreshList);
+
+    checkHealth().then((ok) => { if (ok) refreshList(); });
+  </script>
+</body>
+</html>
