@@ -12,19 +12,13 @@ cd approval-service
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 .\.venv\Scripts\alembic.exe upgrade head
-.\start.bat
-```
-
-Или без `start.bat`:
-
-```powershell
-.\.venv\Scripts\uvicorn.exe src.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir src --reload-dir static
+.\.venv\Scripts\uvicorn.exe src.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir src
 ```
 
 Открыть:
-- UI проверки: http://127.0.0.1:8000/
 - Swagger: http://127.0.0.1:8000/docs
 - Health: http://127.0.0.1:8000/health
+- Ready: http://127.0.0.1:8000/ready
 
 ---
 
@@ -88,12 +82,6 @@ python -m venv .venv
 .\.venv\Scripts\pytest.exe -v
 ```
 
-Бот живой проверки API (сервер должен быть запущен):
-
-```powershell
-.\.venv\Scripts\python.exe check_bot.py
-```
-
 ---
 
 ## Docker
@@ -120,7 +108,6 @@ docker compose down -v
 - audit trail (`approval_history`);
 - transactional outbox (`outbox_events`);
 - scrubbing секретов/email/query в логах;
-- миграции Alembic;
-- UI панель для ручной проверки.
+- миграции Alembic.
 
 Подробности архитектуры: [DESIGN.md](DESIGN.md)
